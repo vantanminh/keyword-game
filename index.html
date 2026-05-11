@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Keyword Challenge - 10 Rounds</title>
+  <title>Keyword Challenge - 9 Rounds</title>
   <style>
     :root {
       --bg-1: #07111f;
@@ -168,6 +168,19 @@
       text-wrap: balance;
     }
 
+    .sentence-card.sentence-hidden-mode {
+      border-color: rgba(148, 163, 184, 0.18);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.10), transparent 34%),
+        rgba(2, 6, 23, 0.28);
+    }
+
+    .sentence-hidden-text {
+      color: var(--soft);
+      font-size: clamp(1.4rem, 3.2vw, 2.8rem);
+      letter-spacing: -0.035em;
+    }
+
     .highlight {
       display: inline;
       padding: 0.02em 0.12em 0.08em;
@@ -243,9 +256,15 @@
       margin-top: 22px;
     }
 
-    .side-controls {
+    .side-controls,
+    .center-controls {
       display: flex;
       gap: 10px;
+    }
+
+    .center-controls {
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     .side-controls.right {
@@ -324,7 +343,7 @@
 
     .round-dots {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       gap: 8px;
       margin-top: 14px;
     }
@@ -394,8 +413,13 @@
       }
 
       .side-controls button,
+      .center-controls button,
       .primary-btn {
         width: 100%;
+      }
+
+      .center-controls {
+        flex-direction: column;
       }
 
       .round-dots {
@@ -403,7 +427,7 @@
       }
     }
   </style>
-<script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778473275114&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000004b14720785645cac6fe61c8f%26ts%3D494020%26p%3Dfs%26cid%3D1%26sig%3D49c44235078fe11f40da8eab1e0c0891376eebbf3428ff03c552ae4fcb8378e1%26v%3D0&amp;app=chrome.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778473275114&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script></head>
+<script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778482928622&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_00000000db4c72069afa774b23959a45%26ts%3D494023%26p%3Dfs%26cid%3D1%26sig%3D7c01bd4aa379521d55dd3d025bd181f9eb146cd441819fa3b59330e5975a1601%26v%3D0&amp;app=chrome.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778482928622&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script><script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778473275114&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000004b14720785645cac6fe61c8f%26ts%3D494020%26p%3Dfs%26cid%3D1%26sig%3D49c44235078fe11f40da8eab1e0c0891376eebbf3428ff03c552ae4fcb8378e1%26v%3D0&amp;app=chrome.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778473275114&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script></head>
 <body>
   <main class="app">
     <header class="topbar">
@@ -414,7 +438,7 @@
           <div class="subtitle">Màn hình quản trò: hiện câu, sau đó show đáp án.</div>
         </div>
       </div>
-      <div class="round-pill" id="roundPill">Round 1 / 10</div>
+      <div class="round-pill" id="roundPill">Round 1 / 9</div>
     </header>
 
     <section class="stage" aria-live="polite">
@@ -439,7 +463,10 @@
         <div class="side-controls">
           <button id="prevBtn" type="button">← Previous</button>
         </div>
-        <button class="primary-btn" id="toggleAnswerBtn" type="button">Show Answer</button>
+        <div class="center-controls">
+          <button id="toggleSentenceBtn" type="button">Hide Sentence</button>
+          <button class="primary-btn" id="toggleAnswerBtn" type="button">Show Answer</button>
+        </div>
         <div class="side-controls right">
           <button class="danger-btn" id="resetBtn" type="button">Reset</button>
           <button id="nextBtn" type="button">Next →</button>
@@ -453,7 +480,7 @@
       </div>
 
       <div class="round-dots" id="roundDots"></div>
-      <p class="hint">Phím tắt: ← / → để chuyển vòng, Space để show/hide đáp án, R để reset.</p>
+      <p class="hint">Phím tắt: ← / → để chuyển vòng, Space để show/hide đáp án, S để ẩn/hiện câu, R để reset.</p>
     </section>
   </main>
 
@@ -463,11 +490,6 @@
         sentence: "Despite the heavy rain, the students continued practicing in the school hall.",
         correct: ["despite", "heavy rain", "students", "continued", "practicing", "school hall"],
         fake: ["canceled", "sunny weather"]
-      },
-      {
-        sentence: "The enthusiastic volunteers distributed emergency supplies during the unexpected flood.",
-        correct: ["enthusiastic", "volunteers", "distributed", "emergency supplies", "unexpected flood"],
-        fake: ["lazy", "tourists"]
       },
       {
         sentence: "Benjamin Franklin became famous after conducting a dangerous experiment with a kite.",
@@ -513,6 +535,7 @@
 
     let currentIndex = 0;
     let answerVisible = false;
+    let sentenceVisible = true;
 
     const roundPill = document.getElementById("roundPill");
     const roundLabel = document.getElementById("roundLabel");
@@ -525,6 +548,7 @@
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const toggleSentenceBtn = document.getElementById("toggleSentenceBtn");
     const toggleAnswerBtn = document.getElementById("toggleAnswerBtn");
     const progressFill = document.getElementById("progressFill");
     const roundDots = document.getElementById("roundDots");
@@ -582,12 +606,14 @@
 
       roundPill.textContent = `Round ${number} / ${rounds.length}`;
       roundLabel.textContent = `Round ${number}`;
-      answerStatus.textContent = answerVisible ? "Answer showing" : "Answer hidden";
+      answerStatus.textContent = `${sentenceVisible ? "Sentence showing" : "Sentence hidden"} • ${answerVisible ? "Answer showing" : "Answer hidden"}`;
+      toggleSentenceBtn.textContent = sentenceVisible ? "Hide Sentence" : "Show Sentence";
       toggleAnswerBtn.textContent = answerVisible ? "Hide Answer" : "Show Answer";
 
-      sentenceText.innerHTML = answerVisible
-        ? renderHighlightedSentence(round.sentence, round.correct)
-        : escapeHtml(round.sentence);
+      sentenceText.innerHTML = sentenceVisible
+        ? (answerVisible ? renderHighlightedSentence(round.sentence, round.correct) : escapeHtml(round.sentence))
+        : `<span class="sentence-hidden-text">Sentence hidden</span>`;
+      sentenceCard.classList.toggle("sentence-hidden-mode", !sentenceVisible);
 
       keywordList.innerHTML = round.correct
         .map((keyword) => `<li>${escapeHtml(keyword)}</li>`)
@@ -624,12 +650,17 @@
     function resetGame() {
       currentIndex = 0;
       answerVisible = false;
+      sentenceVisible = true;
       render();
     }
 
     prevBtn.addEventListener("click", goToPrevious);
     nextBtn.addEventListener("click", goToNext);
     resetBtn.addEventListener("click", resetGame);
+    toggleSentenceBtn.addEventListener("click", () => {
+      sentenceVisible = !sentenceVisible;
+      render();
+    });
     toggleAnswerBtn.addEventListener("click", () => {
       answerVisible = !answerVisible;
       render();
@@ -642,6 +673,10 @@
       if (key === "arrowleft") goToPrevious();
       if (key === "arrowright") goToNext();
       if (key === "r") resetGame();
+      if (key === "s") {
+        sentenceVisible = !sentenceVisible;
+        render();
+      }
       if (event.code === "Space") {
         event.preventDefault();
         answerVisible = !answerVisible;
