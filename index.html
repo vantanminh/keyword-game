@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyword Detective</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen">
+      <div class="start-card">
+        <h1 class="game-title">Keyword Detective</h1>
+        <p class="game-subtitle">Find the real keywords and avoid the fake ones.</p>
+        <div class="instructions">
+          <p>For each round, you'll see an English sentence and a mix of keywords.</p>
+          <p>Your mission: classify each keyword as <strong>Correct</strong> (matches the sentence) or <strong>Fake</strong> (doesn't match).</p>
+          <ul>
+            <li>+10 points for each correct classification</li>
+            <li>-5 points for each wrong classification</li>
+            <li>Check your accuracy after all 10 rounds!</li>
+          </ul>
+        </div>
+
+        <div class="mode-toggle">
+          <label class="toggle-label">
+            <input type="checkbox" id="memory-mode-toggle">
+            <span class="toggle-text">Memory Mode</span>
+            <span class="toggle-hint">Sentence disappears after 8 seconds</span>
+          </label>
+        </div>
+
+        <button id="start-btn" class="btn btn-primary">Start Game</button>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen hidden">
+      <div class="top-bar">
+        <div class="stat">
+          <span class="stat-label">Round</span>
+          <span class="stat-value" id="round-num">1 / 10</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="score-display">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Accuracy</span>
+          <span class="stat-value" id="accuracy-display">--%</span>
+        </div>
+      </div>
+
+      <div class="sentence-card" id="sentence-card">
+        <div class="sentence-label">Sentence</div>
+        <p class="sentence-text" id="sentence-text"></p>
+        <div id="sentence-overlay" class="sentence-overlay hidden">
+          <span id="countdown-display" class="countdown"></span>
+        </div>
+      </div>
+
+      <div id="keyword-grid" class="keyword-grid"></div>
+
+      <div id="feedback-area" class="feedback-area hidden"></div>
+
+      <div class="action-buttons">
+        <button id="submit-btn" class="btn btn-submit">Submit Answers</button>
+        <button id="next-btn" class="btn btn-next hidden">Next Round</button>
+        <button id="reveal-sentence-btn" class="btn btn-secondary hidden">Show Sentence (-5)</button>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen hidden">
+      <div class="result-card">
+        <h2 class="result-title">Game Over!</h2>
+        <div class="result-score">
+          <span class="result-score-value" id="final-score">0</span>
+          <span class="result-score-label">points</span>
+        </div>
+        <div class="result-stats">
+          <div class="result-stat">
+            <span class="result-stat-value correct-color" id="final-correct">0</span>
+            <span class="result-stat-label">Correct</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-stat-value fake-color" id="final-wrong">0</span>
+            <span class="result-stat-label">Wrong</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-stat-value warning-color" id="final-missed">0</span>
+            <span class="result-stat-label">Missed</span>
+          </div>
+        </div>
+        <div class="result-accuracy">
+          <span class="accuracy-percent" id="final-accuracy">0%</span>
+          <span class="accuracy-label">Accuracy</span>
+        </div>
+        <p class="result-message" id="result-message"></p>
+        <button id="restart-btn" class="btn btn-primary">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
