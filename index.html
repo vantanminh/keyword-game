@@ -1,108 +1,655 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Keyword Detective</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keyword Challenge - 10 Rounds</title>
+  <style>
+    :root {
+      --bg-1: #07111f;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.82);
+      --card-2: rgba(30, 41, 59, 0.72);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --soft: #94a3b8;
+      --accent: #facc15;
+      --accent-2: #38bdf8;
+      --success: #22c55e;
+      --danger: #fb7185;
+      --line: rgba(148, 163, 184, 0.2);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.22), transparent 32%),
+        radial-gradient(circle at 78% 28%, rgba(250, 204, 21, 0.14), transparent 30%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 48%, #020617);
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.95), rgba(56, 189, 248, 0.88));
+      color: #020617;
+      font-size: 26px;
+      font-weight: 900;
+      box-shadow: 0 16px 40px rgba(56, 189, 248, 0.18);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.2vw, 2rem);
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--soft);
+      font-size: 0.96rem;
+    }
+
+    .round-pill {
+      min-width: 145px;
+      padding: 12px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.64);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+      backdrop-filter: blur(14px);
+    }
+
+    .stage {
+      position: relative;
+      padding: clamp(22px, 4vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.7));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.09), transparent),
+        repeating-linear-gradient(90deg, transparent 0 58px, rgba(255, 255, 255, 0.025) 59px 60px);
+      pointer-events: none;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .answer-status {
+      color: var(--soft);
+      font-size: 0.95rem;
+    }
+
+    .sentence-card {
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(250, 204, 21, 0.18);
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(250, 204, 21, 0.12), transparent 34%),
+        rgba(2, 6, 23, 0.42);
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .sentence {
+      margin: 0;
+      max-width: 980px;
+      font-size: clamp(2rem, 5vw, 4.6rem);
+      line-height: 1.18;
+      font-weight: 850;
+      letter-spacing: -0.055em;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .highlight {
+      display: inline;
+      padding: 0.02em 0.12em 0.08em;
+      border-radius: 0.18em;
+      color: #0f172a;
+      background: linear-gradient(180deg, #fde68a, var(--accent));
+      box-shadow: 0 0.08em 0 rgba(250, 204, 21, 0.22);
+    }
+
+    .answer-panel {
+      margin-top: 22px;
+      padding: 22px;
+      border: 1px solid rgba(34, 197, 94, 0.22);
+      border-radius: 24px;
+      background: rgba(34, 197, 94, 0.075);
+      display: none;
+      animation: rise 240ms ease-out;
+    }
+
+    .answer-panel.show {
+      display: block;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .answer-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .answer-heading h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: #bbf7d0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .keywords li {
+      padding: 10px 14px;
+      border: 1px solid rgba(187, 247, 208, 0.24);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      color: #dcfce7;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    .side-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .side-controls.right {
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 13px 17px;
+      font: inherit;
+      font-weight: 850;
+      color: var(--text);
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, opacity 150ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(248, 250, 252, 0.36);
+      background: rgba(51, 65, 85, 0.92);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    .primary-btn {
+      min-width: 190px;
+      padding: 16px 24px;
+      color: #0f172a;
+      background: linear-gradient(135deg, #fde68a, var(--accent));
+      border-color: rgba(250, 204, 21, 0.5);
+      box-shadow: 0 18px 36px rgba(250, 204, 21, 0.13);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fef3c7, #fde047);
+    }
+
+    .danger-btn {
+      color: #ffe4e6;
+      border-color: rgba(251, 113, 133, 0.3);
+      background: rgba(127, 29, 29, 0.35);
+    }
+
+    .progress-wrap {
+      margin-top: 20px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.3);
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 260ms ease;
+    }
+
+    .round-dots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .dot {
+      min-height: 36px;
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      font-size: 0.94rem;
+    }
+
+    .dot.active {
+      color: #0f172a;
+      background: linear-gradient(135deg, #fef08a, #38bdf8);
+      border-color: transparent;
+    }
+
+    .hint {
+      margin: 14px 0 0;
+      color: var(--soft);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .fade-change {
+      animation: fadeChange 210ms ease-out;
+    }
+
+    @keyframes fadeChange {
+      from { opacity: 0; transform: scale(0.99); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .topbar,
+      .meta-row,
+      .answer-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .round-pill {
+        width: 100%;
+      }
+
+      .sentence-card {
+        min-height: 260px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .side-controls,
+      .side-controls.right {
+        justify-content: stretch;
+      }
+
+      .side-controls button,
+      .primary-btn {
+        width: 100%;
+      }
+
+      .round-dots {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+  </style>
+<script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778473275114&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000004b14720785645cac6fe61c8f%26ts%3D494020%26p%3Dfs%26cid%3D1%26sig%3D49c44235078fe11f40da8eab1e0c0891376eebbf3428ff03c552ae4fcb8378e1%26v%3D0&amp;app=chrome.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="4c0b38aeb2a44974bd31445fafb" src="//local.adguard.org?ts=1778473275114&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script></head>
 <body>
-  <div id="app">
-    <!-- Start Screen -->
-    <div id="start-screen" class="screen">
-      <div class="start-card">
-        <h1 class="game-title">Keyword Detective</h1>
-        <p class="game-subtitle">Find the real keywords and avoid the fake ones.</p>
-        <div class="instructions">
-          <p>For each round, you'll see an English sentence and a mix of keywords.</p>
-          <p>Your mission: classify each keyword as <strong>Correct</strong> (matches the sentence) or <strong>Fake</strong> (doesn't match).</p>
-          <ul>
-            <li>+10 points for each correct classification</li>
-            <li>-5 points for each wrong classification</li>
-            <li>Check your accuracy after all 10 rounds!</li>
-          </ul>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">K</div>
+        <div>
+          <h1>Keyword Challenge</h1>
+          <div class="subtitle">Màn hình quản trò: hiện câu, sau đó show đáp án.</div>
         </div>
-
-        <div class="mode-toggle">
-          <label class="toggle-label">
-            <input type="checkbox" id="memory-mode-toggle">
-            <span class="toggle-text">Memory Mode</span>
-            <span class="toggle-hint">Sentence disappears after 8 seconds</span>
-          </label>
-        </div>
-
-        <button id="start-btn" class="btn btn-primary">Start Game</button>
       </div>
-    </div>
+      <div class="round-pill" id="roundPill">Round 1 / 10</div>
+    </header>
 
-    <!-- Game Screen -->
-    <div id="game-screen" class="screen hidden">
-      <div class="top-bar">
-        <div class="stat">
-          <span class="stat-label">Round</span>
-          <span class="stat-value" id="round-num">1 / 10</span>
+    <section class="stage" aria-live="polite">
+      <div class="meta-row">
+        <div class="label" id="roundLabel">Round 1</div>
+        <div class="answer-status" id="answerStatus">Answer hidden</div>
+      </div>
+
+      <div class="sentence-card" id="sentenceCard">
+        <p class="sentence" id="sentenceText"></p>
+      </div>
+
+      <section class="answer-panel" id="answerPanel">
+        <div class="answer-heading">
+          <h2>Correct Keywords</h2>
+          <div class="count" id="keywordCount"></div>
         </div>
-        <div class="stat">
-          <span class="stat-label">Score</span>
-          <span class="stat-value" id="score-display">0</span>
+        <ul class="keywords" id="keywordList"></ul>
+      </section>
+
+      <div class="controls">
+        <div class="side-controls">
+          <button id="prevBtn" type="button">← Previous</button>
         </div>
-        <div class="stat">
-          <span class="stat-label">Accuracy</span>
-          <span class="stat-value" id="accuracy-display">--%</span>
+        <button class="primary-btn" id="toggleAnswerBtn" type="button">Show Answer</button>
+        <div class="side-controls right">
+          <button class="danger-btn" id="resetBtn" type="button">Reset</button>
+          <button id="nextBtn" type="button">Next →</button>
         </div>
       </div>
 
-      <div class="sentence-card" id="sentence-card">
-        <div class="sentence-label">Sentence</div>
-        <p class="sentence-text" id="sentence-text"></p>
-        <div id="sentence-overlay" class="sentence-overlay hidden">
-          <span id="countdown-display" class="countdown"></span>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
 
-      <div id="keyword-grid" class="keyword-grid"></div>
+      <div class="round-dots" id="roundDots"></div>
+      <p class="hint">Phím tắt: ← / → để chuyển vòng, Space để show/hide đáp án, R để reset.</p>
+    </section>
+  </main>
 
-      <div id="feedback-area" class="feedback-area hidden"></div>
+  <script>
+    const rounds = [
+      {
+        sentence: "Despite the heavy rain, the students continued practicing in the school hall.",
+        correct: ["despite", "heavy rain", "students", "continued", "practicing", "school hall"],
+        fake: ["canceled", "sunny weather"]
+      },
+      {
+        sentence: "The enthusiastic volunteers distributed emergency supplies during the unexpected flood.",
+        correct: ["enthusiastic", "volunteers", "distributed", "emergency supplies", "unexpected flood"],
+        fake: ["lazy", "tourists"]
+      },
+      {
+        sentence: "Benjamin Franklin became famous after conducting a dangerous experiment with a kite.",
+        correct: ["Benjamin Franklin", "famous", "dangerous experiment", "kite"],
+        fake: ["football", "chicken"]
+      },
+      {
+        sentence: "Franklin started working in his brother’s printing business when he was still very young.",
+        correct: ["brother", "printing business", "young"],
+        fake: ["dancing", "11B10"]
+      },
+      {
+        sentence: "Some students feel more confident when they study together with friends before important exams.",
+        correct: ["students", "confident", "friends", "important exams"],
+        fake: ["dinosaurs", "Math"]
+      },
+      {
+        sentence: "Regular exercise and enough sleep are important for maintaining a healthy lifestyle every day.",
+        correct: ["exercise", "sleep", "healthy lifestyle", "every day"],
+        fake: ["TikTok", "fried chicken"]
+      },
+      {
+        sentence: "While waiting for the train, the woman in a black jacket left her suitcase behind.",
+        correct: ["while", "train", "black", "jacket", "suitcase"],
+        fake: ["backpack", "airport"]
+      },
+      {
+        sentence: "A student wearing a gray hoodie dropped his keys while running to class.",
+        correct: ["student", "hoodie", "dropped", "keys"],
+        fake: ["camera", "supermarket"]
+      },
+      {
+        sentence: "Because he was distracted by his phone, the tourist got on the wrong bus.",
+        correct: ["distracted", "phone", "wrong", "bus"],
+        fake: ["bicycle", "hospital"]
+      },
+      {
+        sentence: "The little boy spilled milk on the table while eating breakfast.",
+        correct: ["spilled", "milk", "table", "breakfast"],
+        fake: ["spill", "lunch"]
+      }
+    ];
 
-      <div class="action-buttons">
-        <button id="submit-btn" class="btn btn-submit">Submit Answers</button>
-        <button id="next-btn" class="btn btn-next hidden">Next Round</button>
-        <button id="reveal-sentence-btn" class="btn btn-secondary hidden">Show Sentence (-5)</button>
-      </div>
-    </div>
+    let currentIndex = 0;
+    let answerVisible = false;
 
-    <!-- Result Screen -->
-    <div id="result-screen" class="screen hidden">
-      <div class="result-card">
-        <h2 class="result-title">Game Over!</h2>
-        <div class="result-score">
-          <span class="result-score-value" id="final-score">0</span>
-          <span class="result-score-label">points</span>
-        </div>
-        <div class="result-stats">
-          <div class="result-stat">
-            <span class="result-stat-value correct-color" id="final-correct">0</span>
-            <span class="result-stat-label">Correct</span>
-          </div>
-          <div class="result-stat">
-            <span class="result-stat-value fake-color" id="final-wrong">0</span>
-            <span class="result-stat-label">Wrong</span>
-          </div>
-          <div class="result-stat">
-            <span class="result-stat-value warning-color" id="final-missed">0</span>
-            <span class="result-stat-label">Missed</span>
-          </div>
-        </div>
-        <div class="result-accuracy">
-          <span class="accuracy-percent" id="final-accuracy">0%</span>
-          <span class="accuracy-label">Accuracy</span>
-        </div>
-        <p class="result-message" id="result-message"></p>
-        <button id="restart-btn" class="btn btn-primary">Play Again</button>
-      </div>
-    </div>
-  </div>
+    const roundPill = document.getElementById("roundPill");
+    const roundLabel = document.getElementById("roundLabel");
+    const answerStatus = document.getElementById("answerStatus");
+    const sentenceText = document.getElementById("sentenceText");
+    const sentenceCard = document.getElementById("sentenceCard");
+    const answerPanel = document.getElementById("answerPanel");
+    const keywordList = document.getElementById("keywordList");
+    const keywordCount = document.getElementById("keywordCount");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toggleAnswerBtn = document.getElementById("toggleAnswerBtn");
+    const progressFill = document.getElementById("progressFill");
+    const roundDots = document.getElementById("roundDots");
 
-  <script src="script.js"></script>
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeRegex(text) {
+      return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function renderHighlightedSentence(sentence, keywords) {
+      const sortedKeywords = [...keywords].sort((a, b) => b.length - a.length);
+      const pattern = sortedKeywords.map(escapeRegex).join("|");
+      if (!pattern) return escapeHtml(sentence);
+
+      const regex = new RegExp(`(?<![A-Za-z])(${pattern})(?![A-Za-z])`, "gi");
+      const parts = [];
+      let lastIndex = 0;
+
+      sentence.replace(regex, (match, _group, offset) => {
+        parts.push(escapeHtml(sentence.slice(lastIndex, offset)));
+        parts.push(`<mark class="highlight">${escapeHtml(match)}</mark>`);
+        lastIndex = offset + match.length;
+        return match;
+      });
+
+      parts.push(escapeHtml(sentence.slice(lastIndex)));
+      return parts.join("");
+    }
+
+    function renderDots() {
+      roundDots.innerHTML = rounds
+        .map((_, index) => `<button class="dot ${index === currentIndex ? "active" : ""}" type="button" data-index="${index}">${index + 1}</button>`)
+        .join("");
+
+      document.querySelectorAll(".dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          currentIndex = Number(dot.dataset.index);
+          answerVisible = false;
+          render();
+        });
+      });
+    }
+
+    function render() {
+      const round = rounds[currentIndex];
+      const number = currentIndex + 1;
+
+      roundPill.textContent = `Round ${number} / ${rounds.length}`;
+      roundLabel.textContent = `Round ${number}`;
+      answerStatus.textContent = answerVisible ? "Answer showing" : "Answer hidden";
+      toggleAnswerBtn.textContent = answerVisible ? "Hide Answer" : "Show Answer";
+
+      sentenceText.innerHTML = answerVisible
+        ? renderHighlightedSentence(round.sentence, round.correct)
+        : escapeHtml(round.sentence);
+
+      keywordList.innerHTML = round.correct
+        .map((keyword) => `<li>${escapeHtml(keyword)}</li>`)
+        .join("");
+
+      keywordCount.textContent = `${round.correct.length} keywords`;
+      answerPanel.classList.toggle("show", answerVisible);
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === rounds.length - 1;
+      progressFill.style.width = `${(number / rounds.length) * 100}%`;
+
+      sentenceCard.classList.remove("fade-change");
+      void sentenceCard.offsetWidth;
+      sentenceCard.classList.add("fade-change");
+
+      renderDots();
+    }
+
+    function goToPrevious() {
+      if (currentIndex === 0) return;
+      currentIndex -= 1;
+      answerVisible = false;
+      render();
+    }
+
+    function goToNext() {
+      if (currentIndex === rounds.length - 1) return;
+      currentIndex += 1;
+      answerVisible = false;
+      render();
+    }
+
+    function resetGame() {
+      currentIndex = 0;
+      answerVisible = false;
+      render();
+    }
+
+    prevBtn.addEventListener("click", goToPrevious);
+    nextBtn.addEventListener("click", goToNext);
+    resetBtn.addEventListener("click", resetGame);
+    toggleAnswerBtn.addEventListener("click", () => {
+      answerVisible = !answerVisible;
+      render();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if (event.target.tagName === "BUTTON") return;
+
+      if (key === "arrowleft") goToPrevious();
+      if (key === "arrowright") goToNext();
+      if (key === "r") resetGame();
+      if (event.code === "Space") {
+        event.preventDefault();
+        answerVisible = !answerVisible;
+        render();
+      }
+    });
+
+    render();
+  </script>
 </body>
 </html>
